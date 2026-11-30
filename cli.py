@@ -6,8 +6,8 @@ import subprocess
 import sys
 
 
-def get_changed_files() -> list[str]:
-    """현재 Git 작업 트리의 변경된 파일 경로 목록을 반환한다."""
+def get_changed_files(trace_name: str) -> list[str]:
+    """현재 Git 작업 트리의 변경된 파일 경로 목록을 반환한다 (메타데이터 파일 제외)."""
     res = subprocess.run(
         ["git", "status", "--porcelain"],
         capture_output=True,
@@ -17,7 +17,9 @@ def get_changed_files() -> list[str]:
     files = []
     for line in res.stdout.splitlines():
         if line.strip():
-            files.append(line[3:].strip())
+            path_str = line[3:].strip()
+            if path_str != trace_name:
+                files.append(path_str)
     return files
 
 
@@ -27,7 +29,7 @@ def create_trace_json(why: str, what: str, trace_path: Path) -> dict:
         "timestamp": datetime.now().astimezone().isoformat(timespec="seconds"),
         "why": why,
         "what": what,
-        "changed_files": get_changed_files(),
+        "changed_files": get_changed_files(trace_path.name),
     }
     trace_path.write_text(
         json.dumps(record, ensure_ascii=False, indent=2) + "\n",
@@ -36,10 +38,13 @@ def create_trace_json(why: str, what: str, trace_path: Path) -> dict:
     return record
 
 
-def commit_transaction(what: str) -> None:
-    """변경된 코드 파일과 .trace.json을 하나의 Git 커밋으로 묶는다."""
-    subprocess.run(["git", "add", "-A"], check=True, capture_output=True, text=True)
-    subject = " ".join(what.splitlines()).strip()[:60]
+def commit_transaction(what: str, trace_path: Path) -> None:
+    """추적 중인 변경 코드 파일과 .trace.json만 선택적으로 단일 Git 커밋에 묶는다."""
+    subprocess.run(["git", "add", "-u"], check=True, capture_output=True, text=True)
+    subprocess.run(
+        ["git", "add", str(trace_path)], check=True, capture_output=True, text=True
+    )
+    subject = " ".join(what.split())[:60]
     subprocess.run(
         ["git", "commit", "-m", f"feat(trace): {subject}"],
         check=True,
@@ -75,10 +80,13 @@ def main() -> int:
         create_trace_json(why_clean, what_clean, args.trace_file)
         print(f"[성공] '{args.trace_file}' 메타데이터 생성 완료")
         if args.commit:
-            commit_transaction(what_clean)
+            commit_transaction(what_clean, args.trace_file)
             print("[성공] 변경 코드 및 .trace.json 동시 Git 커밋 완료")
     except subprocess.CalledProcessError as e:
         print(f"[Git 오류] 명령 실행 실패: {e.stderr or e}", file=sys.stderr)
+        return 1
+    except OSError as e:
+        print(f"[시스템 오류] 파일 입출력 또는 실행 실패: {e}", file=sys.stderr)
         return 1
 
     return 0
