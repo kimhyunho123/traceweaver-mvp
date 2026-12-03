@@ -1,0 +1,16 @@
+#!/bin/sh
+# 1. 스테이징 영역 내 API Key 패턴 탐지 및 커밋 차단
+if git diff --cached | grep -E "(sk-[a-zA-Z0-9]{20,}|ghp_[a-zA-Z0-9]{30,}|AIza[0-9A-Za-z\-_]{35})"; then
+  echo "[Hook 차단] 스테이징된 변경사항에 API Key 패턴이 감지되어 커밋을 중단합니다."
+  exit 1
+fi
+
+# 2. .trace.json 스테이징 시 유효한 JSON 형식인지 검증
+if git diff --cached --name-only | grep -q "^\.trace\.json$"; then
+  python3 -m json.tool .trace.json > /dev/null 2>&1
+  if [ $? -ne 0 ]; then
+    echo "[Hook 차단] .trace.json 파일이 유효한 JSON 형식이 아닙니다."
+    exit 1
+  fi
+fi
+exit 0

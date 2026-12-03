@@ -1,9 +1,19 @@
-{
-  "timestamp": "2026-11-30T15:25:31+09:00",
-  "why": "Code Inspection(DEFECT-01, 02) 반영: 의도치 않은 전체 스테이징 방지 및 파일 입출력 예외 처리 보강",
-  "what": "git add -u 및 trace_path 명시적 스테이징 전환과 OSError 예외 처리 추가",
-  "changed_files": [
-    "cli.py",
-    "inspection.md"
-  ]
-}
+[
+  {
+    "timestamp": "2026-12-03T16:36:17+09:00",
+    "extraction_source": "diff-heuristic-fallback",
+    "why": ".githooks/pre-commit, AGENTS.md, README.md, cli.py, .DS_Store, \"12220326_\\352\\271\\200\\355\\230\\204\\355\\230\\270.zip\", inspection.md, \"\\354\\213\\244\\354\\212\\265\\352\\263\\274\\354\\240\\234 002 \\354\\232\\224\\354\\225\\275 \\353\\263\\264\\352\\263\\240\\354\\204\\234 - TraceWeaver CLI (Milestone 1 MVP).pdf\"의 변경 사항(git diff) 기반 자동 의사결정 맥락 추출",
+    "what": ".githooks/pre-commit, AGENTS.md, README.md, cli.py, .DS_Store, \"12220326_\\352\\271\\200\\355\\230\\204\\355\\230\\270.zip\", inspection.md, \"\\354\\213\\244\\354\\212\\265\\352\\263\\274\\354\\240\\234 002 \\354\\232\\224\\354\\225\\275 \\353\\263\\264\\352\\263\\240\\354\\204\\234 - TraceWeaver CLI (Milestone 1 MVP).pdf\" 코드 수정 및 구조화 메타데이터 기록",
+    "changed_files": [
+      ".githooks/pre-commit",
+      "AGENTS.md",
+      "README.md",
+      "cli.py",
+      ".DS_Store",
+      "\"12220326_\\352\\271\\200\\355\\230\\204\\355\\230\\270.zip\"",
+      "inspection.md",
+      "\"\\354\\213\\244\\354\\212\\265\\352\\263\\274\\354\\240\\234 002 \\354\\232\\224\\354\\225\\275 \\353\\263\\264\\352\\263\\240\\354\\204\\234 - TraceWeaver CLI (Milestone 1 MVP).pdf\""
+    ],
+    "diff_stat": "2 files changed, 134 insertions(+), 22 deletions(-)"
+  }
+]
